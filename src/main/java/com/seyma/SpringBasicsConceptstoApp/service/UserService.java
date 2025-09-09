@@ -9,5 +9,5 @@ public interface UserService {
     UserResponse addUser(UserRequest userRequest);
     void deleteUser(Long id);
     Page<UserResponse> getAllUsers(int page, int size);
-    User updateUser(Long id, String name, String email, String password);
+    UserResponse updateUser(Long id, UserRequest userRequest);
 }

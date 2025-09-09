@@ -11,6 +11,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,7 +37,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation =Isolation.READ_COMMITTED)
     public Page<UserResponse> getAllUsers(int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
 
@@ -49,13 +50,19 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    @Transactional
-    public User updateUser(Long id, String name, String email, String password) {
-        User user= userRepository.findById(id) .orElseThrow(() -> new RuntimeException(" Böyle bir kullanıcı yok"));
-        user.setUsername(name);
-        user.setEmail(email);
-        return userRepository.save(user);
-    }
+    @Transactional(propagation = Propagation.REQUIRED, rollbackFor = Exception.class)
+    public UserResponse updateUser(Long id, UserRequest userRequest) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Böyle bir kullanıcı yok"));
 
+        modelMapper.map(userRequest, user);
+        user = userRepository.save(user);
+
+        if (user.getEmail().contains("rollback")) {
+            throw new RuntimeException("Rollback testi!");
+        }
+
+        return modelMapper.map(user, UserResponse.class);
+    }
 
 }
