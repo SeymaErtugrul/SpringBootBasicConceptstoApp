@@ -40,13 +40,8 @@ public class UserServiceImpl implements UserService {
     @Transactional(readOnly = true, isolation =Isolation.READ_COMMITTED)
     public Page<UserResponse> getAllUsers(int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
-
         return userRepository.findAll(pageable)
-                .map(user -> new UserResponse(
-                        user.getId(),
-                        user.getUsername(),
-                        user.getEmail()
-                ));
+                .map(user -> modelMapper.map(user, UserResponse.class));
     }
 
     @Override
